@@ -12,12 +12,14 @@
 - 設定自動記憶；連不上 API 時顯示明確標示的範例匯率
 
 ## 資料來源
-[Frankfurter API](https://www.frankfurter.app/)（免費、免金鑰、支援 CORS）。
-Frankfurter 不支援以 TWD 為 base，因此以 USD 為 base 抓取後交叉換算為兌新臺幣匯率；
-歷史走勢同樣以 USD base 序列交叉計算。
+[currency-api](https://www.jsdelivr.com/package/npm/@fawazahmed0/currency-api)
+（fawazahmed0，經 jsDelivr CDN 提供，免費、免金鑰、支援 CORS、含 TWD）。
+抓取 USD 匯率表（`@latest/v1/currencies/usd.json`）後交叉換算為兌新臺幣匯率；
+近一日漲跌與歷史走勢（30 天每 3 天／90 天每週／1 年每月取一點）
+使用 `@YYYY-MM-DD` 日期快照平行抓取，失敗的日期自動跳過。
 
 ## 免責聲明
-本站為非營利、僅供教育與資訊參考。匯率為 Frankfurter **參考匯率**，
+本站為非營利、僅供教育與資訊參考。匯率為 currency-api（jsDelivr）彙整之**參考匯率**，
 不是銀行牌告或實際成交匯率，換匯請以往來銀行報價為準（含買賣價差與手續費）。
 旅遊預算僅為粗略估計，不構成投資或財務建議。
 
