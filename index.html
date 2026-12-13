@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101a2e">
+<meta name="description" content="新臺幣匯率換算與旅遊預算試算：日圓、美元、韓元、歐元等參考匯率、歷史走勢與每日預算分配。">
+<title>匯率換算 + 旅遊預算｜TWD FX</title>
+<style>
+  :root{--bg:#101a2e;--panel:#182642;--panel2:#1f3157;--ink:#eef2f9;--muted:#9fb0c9;--line:rgba(238,242,249,.13);--gold:#f2b544;--teal:#2dd4bf;--up:#f0524f;--down:#2fbf71}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:radial-gradient(110% 55% at 50% 0%,#24406e 0%,var(--bg) 60%);color:var(--ink);min-height:100dvh;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px))}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{text-align:center;margin:6px 0 14px}
+  h1{font-size:clamp(25px,6vw,38px);margin:0 0 6px} h1 .g{color:var(--gold)}
+  header p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
+  section.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:14px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+  section.card h2{margin:0 0 12px;font-size:19px}
+  .conv{display:grid;grid-template-columns:1fr auto 1fr;gap:9px;align-items:end}
+  @media(max-width:560px){.conv{grid-template-columns:1fr;}.swap{justify-self:center;transform:rotate(90deg)}}
+  label.k{display:block;font-size:12.5px;color:var(--muted);letter-spacing:.1em;font-weight:700;margin-bottom:5px}
+  input,select{font:inherit;font-size:17px;color:var(--ink);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;min-height:52px;padding:10px 12px;outline:none;width:100%}
+  input:focus,select:focus{border-color:var(--gold)}
+  #amount{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+  .swap{font:inherit;font-size:21px;cursor:pointer;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--gold);color:#241a05;font-weight:900}
+  #result{font-size:clamp(30px,8vw,44px);font-weight:900;color:var(--gold);margin:14px 0 2px;font-variant-numeric:tabular-nums;word-break:break-all}
+  #unitRate{color:var(--muted);font-size:14px;line-height:1.7}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;min-height:42px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
+  .chip:active{background:var(--gold);color:#241a05}
+  #status{color:var(--muted);font-size:13px;margin:10px 2px 0}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);font-size:14.5px}
+  th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
+  th:first-child,td:first-child{text-align:left}
+  tbody tr{cursor:pointer} tbody tr:hover{background:rgba(255,255,255,.045)}
+  tbody tr.sel{background:rgba(242,181,68,.12)}
+  .cur-name{font-weight:800}.cur-code{color:var(--muted);font-size:12.5px;margin-left:5px}
+  .up{color:var(--up);font-weight:800}.down{color:var(--down);font-weight:800}.flat{color:var(--muted)}
+  .range-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .range-btns button{font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+  .range-btns button[aria-pressed="true"]{background:var(--teal);color:#04302a;border-color:var(--teal)}
+  #chart{width:100%;height:230px;display:block;margin-top:12px;touch-action:pan-y}
+  #chartInfo{color:var(--muted);font-size:13.5px;margin-top:6px;min-height:20px}
+  .presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}
+  .preset{font:inherit;cursor:pointer;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);border-radius:15px;padding:12px 8px;font-size:16px;font-weight:800;min-height:64px}
+  .preset small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:2px}
+  .preset[aria-pressed="true"]{background:var(--gold);color:#241a05}.preset[aria-pressed="true"] small{color:#5c4a12}
+  .trip-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+  @media(max-width:480px){.trip-grid{grid-template-columns:1fr}}
+  #tripResult{font-size:16px;line-height:1.9;margin-top:12px}
+  #tripResult b{color:var(--gold);font-size:19px}
+  .split{margin-top:14px;display:grid;gap:10px}
+  .split-row{display:grid;grid-template-columns:64px 1fr 118px;gap:10px;align-items:center;font-size:14.5px}
+  .split-row output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  input[type=range]{accent-color:var(--gold);min-height:32px;padding:0}
+  .disclaimer{margin-top:18px;background:rgba(242,181,68,.07);border:1px solid rgba(242,181,68,.45);border-radius:16px;padding:14px 17px 8px}
+  .disclaimer h2{font-size:16px;margin:0 0 7px;color:var(--gold)}
+  .disclaimer ul{margin:0;padding-left:19px;font-size:13px;line-height:1.8;color:#d9e2ee}
+  footer{color:var(--muted);font-size:12.5px;line-height:1.85;margin-top:20px;text-align:center}
+  footer a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💱 匯率換算 <span class="g">+ 旅遊預算</span></h1>
+    <p>新臺幣 ⇄ 日圓／美元／韓元／歐元等 12 種貨幣<br>參考匯率（非銀行牌告），出國前先算好每日預算</p>
+  </header>
+
+  <section class="card">
+    <h2>🔁 匯率換算</h2>
+    <div class="conv">
+      <div>
+        <label class="k" for="amount">金額（可打 5萬）</label>
+        <input id="amount" type="text" inputmode="decimal" value="10,000" autocomplete="off">
+        <label class="k" for="fromCur" style="margin-top:10px">從</label>
+        <select id="fromCur"></select>
+      </div>
+      <button class="swap" id="swap" aria-label="交換貨幣">⇄</button>
+      <div>
+        <label class="k" for="toCur">換成</label>
+        <select id="toCur"></select>
+        <div id="result">—</div>
+      </div>
+    </div>
+    <div id="unitRate"></div>
+    <div class="chips" id="chips"></div>
+    <p id="status">⏳ 載入匯率…</p>
+  </section>
+
+  <section class="card">
+    <h2>📋 各貨幣兌新臺幣</h2>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>貨幣</th><th>1 單位 = NT$</th><th>NT$1 =</th><th>近一日漲跌</th></tr></thead>
+      <tbody id="rateBody"></tbody>
+    </table>
+    </div>
+    <p style="color:var(--muted);font-size:12.5px;margin:9px 0 0">點任一列可切換換算與走勢圖貨幣。漲跌為該貨幣兌新臺幣價格變化。</p>
+  </section>
+
+  <section class="card">
+    <h2>📈 歷史走勢 <span id="chartTitle" style="color:var(--gold)"></span></h2>
+    <div class="range-btns" role="group" aria-label="走勢期間">
+      <button data-days="30" aria-pressed="true">30 天</button>
+      <button data-days="90" aria-pressed="false">90 天</button>
+      <button data-days="365" aria-pressed="false">1 年</button>
+    </div>
+    <canvas id="chart" width="960" height="460" aria-label="匯率歷史走勢圖"></canvas>
+    <div id="chartInfo">載入走勢中…</div>
+  </section>
+
+  <section class="card">
+    <h2>✈️ 旅遊預算試算</h2>
+    <div class="presets" id="presets"></div>
+    <div class="trip-grid">
+      <div><label class="k" for="tripBudget">總預算（NT$，可打 5萬）</label>
+        <input id="tripBudget" type="text" inputmode="decimal" value="50,000"></div>
+      <div><label class="k" for="tripDays">天數</label>
+        <input id="tripDays" type="number" min="1" max="90" value="5" inputmode="numeric"></div>
+    </div>
+    <div id="tripResult"></div>
+    <div class="split" id="split"></div>
+    <p style="color:var(--muted);font-size:12.5px">拖曳滑桿調整分配比例，金額自動依比例換算（總和自動正規化為 100%）。</p>
+  </section>
+
+  <section class="disclaimer">
+    <h2>⚠️ 免責聲明</h2>
+    <ul>
+      <li>本站為非營利、僅供教育與資訊參考。匯率為 <b>Frankfurter 參考匯率</b>（歐洲央行等來源之每日參考價），<b>不是</b>銀行牌告匯率或實際成交匯率，換匯時請以往來銀行／換匯業者報價為準，實際金額會包含買賣價差與手續費。</li>
+      <li>匯率每日更新（工作日），盤中波動不會即時反映；連不上時顯示之範例匯率可能已過時。</li>
+      <li>旅遊預算分配僅為粗略估計，實際花費依目的地、季節與個人消費習慣而異。本站不構成任何投資或財務建議。</li>
+    </ul>
+  </section>
+  <footer>
+    資料：<a href="https://www.frankfurter.app/" target="_blank" rel="noopener">Frankfurter API</a>（免費、免金鑰）·
+    實際換匯請洽往來銀行
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* 匯率換算 + 旅遊預算 — Frankfurter 參考匯率（TWD 不支援為 base 時以 USD 交叉換算） */
+const $ = id => document.getElementById(id);
+const CUR = {
+  TWD:{name:"新臺幣",sym:"NT$",dec:0}, JPY:{name:"日圓",sym:"¥",dec:0},
+  USD:{name:"美元",sym:"$",dec:2}, KRW:{name:"韓元",sym:"₩",dec:0},
+  EUR:{name:"歐元",sym:"€",dec:2}, GBP:{name:"英鎊",sym:"£",dec:2},
+  HKD:{name:"港幣",sym:"HK$",dec:2}, CNY:{name:"人民幣",sym:"¥",dec:2},
+  THB:{name:"泰銖",sym:"฿",dec:2}, VND:{name:"越南盾",sym:"₫",dec:0},
+  AUD:{name:"澳幣",sym:"A$",dec:2}, SGD:{name:"新加坡幣",sym:"S$",dec:2},
+  PHP:{name:"菲律賓披索",sym:"₱",dec:2},
+};
+const CODES = Object.keys(CUR).filter(c => c !== "TWD");
+/* 範例匯率：1 TWD = x 外幣（連不上 API 時顯示並標示） */
+const FALLBACK = {date:"2026-12-11", perTWD:{
+  JPY:4.92, USD:0.0317, KRW:46.0, EUR:0.0292, GBP:0.0250, HKD:0.248,
+  CNY:0.228, THB:1.08, VND:800, AUD:0.048, SGD:0.041, PHP:1.85}};
+const PRESETS = [
+  {city:"東京", code:"JPY", budget:50000, days:5},
+  {city:"首爾", code:"KRW", budget:40000, days:4},
+  {city:"曼谷", code:"THB", budget:30000, days:4},
+  {city:"倫敦", code:"GBP", budget:80000, days:6},
+];
+const SPLIT_DEF = [["住宿",40],["餐飲",30],["交通",10],["購物",20]];
+
+let perTWD = {...FALLBACK.perTWD}, rateDate = FALLBACK.date, live = false;
+let changePct = {};               // code -> %（該貨幣兌 TWD 價格近一日變化）
+let chartCode = "JPY", chartDays = 30, chartPoints = [];
+const LS = "twd-fx.v1";
+const saved = (() => { try{ return JSON.parse(localStorage.getItem(LS) || "{}"); }catch(e){ return {}; } })();
+
+const nf = (n, dec) => n.toLocaleString("zh-TW",{minimumFractionDigits:dec, maximumFractionDigits:dec});
+function parseAmount(str){
+  let s = String(str).replace(/[,，\s$元]/g, "");
+  let mult = 1;
+  if (s.endsWith("億")){ mult = 1e8; s = s.slice(0,-1); }
+  else if (s.endsWith("萬")){ mult = 1e4; s = s.slice(0,-1); }
+  const n = parseFloat(s);
+  return isFinite(n) && n > 0 ? n * mult : 0;
+}
+/* 1 TWD = perTWD[code]；換算 amount 從 from 到 to */
+function convert(amount, from, to, rates){
+  const r = rates || perTWD;
+  const per = c => c === "TWD" ? 1 : r[c];
+  if (!per(from) || !per(to)) return 0;
+  return amount / per(from) * per(to);
+}
+/* Frankfurter USD base 回應 -> perTWD */
+function crossFromUSD(rates){
+  if (!rates || !rates.TWD) return null;
+  const out = {};
+  for (const c of CODES){
+    if (c === "USD") out[c] = 1 / rates.TWD;
+    else if (rates[c]) out[c] = rates[c] / rates.TWD;
+  }
+  return Object.keys(out).length >= 8 ? out : null;
+}
+const twdPrice = code => code === "TWD" ? 1 : 1 / perTWD[code];   // 1 外幣 = NT$x
+
+async function fetchJson(url){
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 12000);
+  try{
+    const res = await fetch(url, {signal: ctl.signal});
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  }finally{ clearTimeout(t); }
+}
+
+async function loadRates(){
+  $("status").textContent = "⏳ 載入匯率…";
+  try{
+    let data = null;
+    try{ data = await fetchJson(
+      `https://api.frankfurter.app/latest?from=TWD&to=${CODES.join(",")}`); }
+    catch(e){ data = null; }
+    if (data && data.rates && data.rates.JPY){
+      perTWD = data.rates; rateDate = data.date; live = true;
+    }else{
+      data = await fetchJson(
+        `https://api.frankfurter.app/latest?from=USD&to=TWD,${CODES.filter(c=>c!=="USD").join(",")}`);
+      const crossed = crossFromUSD(data.rates);
+      if (!crossed) throw new Error("匯率資料異常");
+      perTWD = crossed; rateDate = data.date; live = true;
+    }
+    loadChange();
+  }catch(e){
+    perTWD = {...FALLBACK.perTWD}; rateDate = FALLBACK.date; live = false;
+    changePct = {};
+  }
+  renderAll();
+  loadChart();
+}
+
+/* 近一日漲跌：抓最近 10 天 USD base 序列，比較最後兩個交易日 */
+async function loadChange(){
+  try{
+    const end = new Date(), start = new Date(Date.now() - 10*864e5);
+    const iso = d => d.toISOString().slice(0,10);
+    const data = await fetchJson(
+      `https://api.frankfurter.app/${iso(start)}..${iso(end)}?from=USD&to=TWD,${CODES.filter(c=>c!=="USD").join(",")}`);
+    const dates = Object.keys(data.rates || {}).sort();
+    if (dates.length < 2) return;
+    const prev = crossFromUSD(data.rates[dates[dates.length-2]]);
+    const last = crossFromUSD(data.rates[dates[dates.length-1]]);
+    if (!prev || !last) return;
+    changePct = {};
+    for (const c of CODES){
+      const p0 = 1/prev[c], p1 = 1/last[c];
+      changePct[c] = (p1 - p0) / p0 * 100;
+    }
+    renderTable();
+  }catch(e){ /* 漲跌欄維持 — */ }
+}
+
+/* ── 歷史走勢 ── */
+async function loadChart(){
+  $("chartTitle").textContent = `${CUR[chartCode].name} ${chartCode}（1 ${chartCode} = NT$）`;
+  $("chartInfo").textContent = "載入走勢中…";
+  try{
+    const end = new Date(), start = new Date(Date.now() - chartDays*864e5);
+    const iso = d => d.toISOString().slice(0,10);
+    const to = chartCode === "USD" ? "TWD" : `TWD,${chartCode}`;
+    const data = await fetchJson(
+      `https://api.frankfurter.app/${iso(start)}..${iso(end)}?from=USD&to=${to}`);
+    chartPoints = Object.keys(data.rates || {}).sort().map(d => {
+      const r = data.rates[d];
+      const price = chartCode === "USD" ? r.TWD : r.TWD / r[chartCode];
+      return {date:d, price};
+    }).filter(p => isFinite(p.price));
+    if (chartPoints.length < 2) throw new Error("走勢資料不足");
+  }catch(e){
+    chartPoints = [];
+  }
+  drawChart();
+}
+function drawChart(hoverIdx){
+  const cv = $("chart"), ctx = cv.getContext && cv.getContext("2d");
+  if (!ctx) return;
+  const W = cv.width, H = cv.height, padL = 14, padR = 14, padT = 26, padB = 34;
+  ctx.clearRect(0,0,W,H);
+  if (chartPoints.length < 2){
+    ctx.fillStyle = "#9fb0c9"; ctx.font = "30px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("走勢資料載入失敗（連不上 Frankfurter）", W/2, H/2);
+    $("chartInfo").textContent = "⚠️ 無法載入歷史走勢，請稍後再試。";
+    return;
+  }
+  const prices = chartPoints.map(p => p.price);
+  let min = Math.min(...prices), max = Math.max(...prices);
+  const span = (max - min) || max * .01; min -= span*.12; max += span*.12;
+  const X = i => padL + i/(chartPoints.length-1) * (W-padL-padR);
+  const Y = v => padT + (1 - (v-min)/(max-min)) * (H-padT-padB);
+  ctx.strokeStyle = "rgba(238,242,249,.14)"; ctx.lineWidth = 1;
+  ctx.fillStyle = "#9fb0c9"; ctx.font = "22px system-ui"; ctx.textAlign = "left";
+  for (let g = 0; g <= 3; g++){
+    const v = min + (max-min)*g/3, y = Y(v);
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    ctx.fillText(v.toFixed(v < 1 ? 4 : 2), padL+2, y-6);
+  }
+  const grad = ctx.createLinearGradient(0,padT,0,H-padB);
+  grad.addColorStop(0,"rgba(242,181,68,.42)"); grad.addColorStop(1,"rgba(242,181,68,0)");
+  ctx.beginPath();
+  chartPoints.forEach((p,i) => i ? ctx.lineTo(X(i),Y(p.price)) : ctx.moveTo(X(i),Y(p.price)));
+  ctx.strokeStyle = "#f2b544"; ctx.lineWidth = 3.4; ctx.lineJoin = "round"; ctx.stroke();
+  ctx.lineTo(X(chartPoints.length-1), H-padB); ctx.lineTo(X(0), H-padB); ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+  const last = chartPoints[chartPoints.length-1], first = chartPoints[0];
+  const chg = (last.price-first.price)/first.price*100;
+  ctx.fillStyle = "#9fb0c9"; ctx.font = "22px system-ui";
+  ctx.textAlign = "left"; ctx.fillText(first.date, padL, H-8);
+  ctx.textAlign = "right"; ctx.fillText(last.date, W-padR, H-8);
+  if (hoverIdx != null && chartPoints[hoverIdx]){
+    const p = chartPoints[hoverIdx];
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(X(hoverIdx), Y(p.price), 7, 0, 7); ctx.fill();
+    $("chartInfo").textContent =
+      `${p.date}：1 ${chartCode} = NT$${p.price.toFixed(p.price<1?4:3)}`;
+  }else{
+    $("chartInfo").innerHTML =
+      `最新 1 ${chartCode} = <b style="color:var(--gold)">NT$${last.price.toFixed(last.price<1?4:3)}</b>` +
+      ` · 近 ${chartDays} 天 <span class="${chg>0?"up":chg<0?"down":"flat"}">${chg>0?"▲":chg<0?"▼":"－"} ${Math.abs(chg).toFixed(2)}%</span>` +
+      ` · 最高 ${Math.max(...prices).toFixed(3)} / 最低 ${Math.min(...prices).toFixed(3)}`;
+  }
+}
+$("chart").addEventListener("pointermove", e => {
+  if (chartPoints.length < 2) return;
+  const r = e.target.getBoundingClientRect();
+  const ratio = (e.clientX - r.left) / r.width;
+  const idx = Math.round(ratio * (chartPoints.length-1));
+  drawChart(Math.max(0, Math.min(chartPoints.length-1, idx)));
+});
+$("chart").addEventListener("pointerleave", () => drawChart());
+
+/* ── 畫面 ── */
+function curOptions(sel){
+  return Object.keys(CUR).map(c =>
+    `<option value="${c}"${c===sel?" selected":""}>${CUR[c].name} ${c}</option>`).join("");
+}
+function renderConvert(){
+  const amount = parseAmount($("amount").value);
+  const from = $("fromCur").value, to = $("toCur").value;
+  const out = convert(amount, from, to);
+  $("result").textContent = `${CUR[to].sym}${nf(out, CUR[to].dec)} ${to}`;
+  const unit = convert(1, from, to), unitBack = convert(1, to, from);
+  $("unitRate").innerHTML =
+    `1 ${from} = ${nf(unit, unit<1?4:2)} ${to}　·　1 ${to} = ${nf(unitBack, unitBack<1?4:2)} ${from}` +
+    (amount ? `<br>NT$${nf(convert(amount, from, "TWD"),0)} 相當於這筆金額` : "");
+  $("status").textContent = live
+    ? `✅ Frankfurter 參考匯率 · ${rateDate}（工作日更新，非銀行牌告）`
+    : `⚠️ 連不上 Frankfurter，顯示 ${rateDate} 範例匯率（可能已過時）`;
+}
+function renderTable(){
+  $("rateBody").innerHTML = CODES.map(c => {
+    const chg = changePct[c];
+    const chgHtml = chg == null ? '<span class="flat">—</span>'
+      : `<span class="${chg>0.005?"up":chg<-0.005?"down":"flat"}">${chg>0?"▲":chg<0?"▼":"－"} ${Math.abs(chg).toFixed(2)}%</span>`;
+    return `<tr data-code="${c}" class="${c===chartCode?"sel":""}">
+      <td><span class="cur-name">${CUR[c].name}</span><span class="cur-code">${c}</span></td>
+      <td>${twdPrice(c).toFixed(twdPrice(c)<1?4:3)}</td>
+      <td>${nf(perTWD[c], perTWD[c]<1?4:2)}</td>
+      <td>${chgHtml}</td></tr>`;
+  }).join("");
+}
+let splitVals = SPLIT_DEF.map(([,v]) => v);
+function renderTrip(){
+  const code = document.querySelector(".preset[aria-pressed='true']")?.dataset.code || "JPY";
+  const budget = parseAmount($("tripBudget").value);
+  const days = Math.max(1, parseInt($("tripDays").value) || 1);
+  const foreign = convert(budget, "TWD", code);
+  $("tripResult").innerHTML =
+    `總預算 NT$${nf(budget,0)} ≈ <b>${CUR[code].sym}${nf(foreign, CUR[code].dec)} ${code}</b><br>` +
+    `平均每天 NT$${nf(budget/days,0)} ≈ ${CUR[code].sym}${nf(foreign/days, CUR[code].dec)} ${code}（${days} 天）`;
+  const total = splitVals.reduce((s,v) => s+v, 0) || 1;
+  $("split").innerHTML = SPLIT_DEF.map(([label],i) => {
+    const pct = splitVals[i]/total*100;
+    return `<div class="split-row"><span>${label}</span>
+      <input type="range" min="0" max="90" value="${splitVals[i]}" data-split="${i}" aria-label="${label}比例">
+      <output>${pct.toFixed(0)}% · NT$${nf(budget*pct/100,0)}</output></div>`;
+  }).join("");
+}
+function persist(){
+  try{ localStorage.setItem(LS, JSON.stringify({
+    from:$("fromCur").value, to:$("toCur").value, amount:$("amount").value,
+    chartCode, chartDays,
+    preset: document.querySelector(".preset[aria-pressed='true']")?.dataset.city,
+    tripBudget:$("tripBudget").value, tripDays:$("tripDays").value, splitVals,
+  })); }catch(e){}
+}
+function renderAll(){ renderConvert(); renderTable(); renderTrip(); persist(); }
+
+/* ── 事件 ── */
+$("fromCur").innerHTML = curOptions(saved.from || "TWD");
+$("toCur").innerHTML = curOptions(saved.to || "JPY");
+if (saved.amount) $("amount").value = saved.amount;
+if (saved.chartCode && CUR[saved.chartCode]) chartCode = saved.chartCode;
+if (saved.tripBudget) $("tripBudget").value = saved.tripBudget;
+if (saved.tripDays) $("tripDays").value = saved.tripDays;
+if (Array.isArray(saved.splitVals) && saved.splitVals.length === 4) splitVals = saved.splitVals;
+
+$("chips").innerHTML = [1000,5000,10000,30000,50000,100000].map(n =>
+  `<button class="chip" data-amt="${n}">${n>=10000 ? (n/10000)+" 萬" : nf(n,0)}</button>`).join("");
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  $("amount").value = nf(+b.dataset.amt, 0); renderAll();
+});
+$("amount").addEventListener("input", renderAll);
+$("amount").addEventListener("blur", () => {
+  const n = parseAmount($("amount").value);
+  if (n) $("amount").value = nf(n, 0);
+  renderAll();
+});
+$("fromCur").addEventListener("change", renderAll);
+$("toCur").addEventListener("change", () => {
+  if ($("toCur").value !== "TWD"){ chartCode = $("toCur").value; loadChart(); }
+  renderAll();
+});
+$("swap").addEventListener("click", () => {
+  [$("fromCur").value, $("toCur").value] = [$("toCur").value, $("fromCur").value];
+  if ($("toCur").value !== "TWD"){ chartCode = $("toCur").value; loadChart(); }
+  renderAll();
+});
+$("rateBody").addEventListener("click", e => {
+  const tr = e.target.closest("[data-code]"); if (!tr) return;
+  chartCode = tr.dataset.code;
+  $("fromCur").value = "TWD"; $("toCur").value = chartCode;
+  renderAll(); loadChart();
+});
+document.querySelectorAll("[data-days]").forEach(b => b.addEventListener("click", () => {
+  chartDays = +b.dataset.days;
+  document.querySelectorAll("[data-days]").forEach(x =>
+    x.setAttribute("aria-pressed", x === b));
+  persist(); loadChart();
+}));
+$("presets").innerHTML = PRESETS.map(p =>
+  `<button class="preset" data-city="${p.city}" data-code="${p.code}"
+     aria-pressed="${(saved.preset || "東京") === p.city}">${p.city}<small>${CUR[p.code].name} ${p.code}</small></button>`).join("");
+$("presets").addEventListener("click", e => {
+  const b = e.target.closest(".preset"); if (!b) return;
+  document.querySelectorAll(".preset").forEach(x =>
+    x.setAttribute("aria-pressed", x === b));
+  const p = PRESETS.find(x => x.city === b.dataset.city);
+  $("tripBudget").value = nf(p.budget, 0);
+  $("tripDays").value = p.days;
+  chartCode = p.code; $("toCur").value = p.code; $("fromCur").value = "TWD";
+  renderAll(); loadChart();
+});
+$("tripBudget").addEventListener("input", renderAll);
+$("tripDays").addEventListener("input", renderAll);
+$("split").addEventListener("input", e => {
+  const i = e.target.dataset.split;
+  if (i == null) return;
+  splitVals[+i] = +e.target.value;
+  renderTrip(); persist();
+});
+
+renderAll();
+loadRates();
+
+window.__app = { convert, parseAmount, crossFromUSD, CUR,
+  state: () => ({ live, rateDate, chartCode, chartPoints: chartPoints.length,
+                  perTWD: {...perTWD} }) };
+</script>
+</body>
+</html>
