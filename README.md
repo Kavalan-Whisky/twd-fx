@@ -2,7 +2,7 @@
 
 新臺幣 ⇄ 日圓／美元／韓元／歐元等 12 種貨幣換算，附歷史走勢與旅遊每日預算試算。
 
-**▶ 線上看：https://kavalan-whisky.github.io/twd-fx/**
+**▶ 線上看：https://whiskyboss.github.io/twd-fx/**
 
 ## 功能
 - 換算器：金額支援 `5萬` 輸入、快速金額、貨幣交換，即時顯示單位匯率
